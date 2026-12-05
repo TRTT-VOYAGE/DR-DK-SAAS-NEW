@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini CRM + ERP Lead-to-Invoice Suite — DR-TRTT-OPS-001</title>
+  <style>
+    :root {
+      --bg: #11152D;
+      --panel: #192042;
+      --gold: #D6A542;
+      --bright-gold: #FFD700;
+      --pink: #E98BAF;
+      --cyan: #67E8F9;
+      --text: #FFFFFF;
+      --muted: #CBD5E1;
+      --border: #334175;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .head h1 { font-size: 1.45rem; color: var(--bright-gold); }
+    .pill {
+      background: var(--gold);
+      color: var(--bg);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi span { display: block; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .kpi strong { font-size: 1.25rem; color: var(--bright-gold); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--bright-gold);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 { font-size: 1.05rem; color: var(--cyan); margin-bottom: 10px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+    textarea {
+      min-height: 185px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.81rem;
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button.primary {
+      background: var(--bright-gold);
+      color: var(--bg);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    button.ghost {
+      background: transparent;
+      color: var(--bright-gold);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .list {
+      margin-top: 12px;
+      max-height: 250px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    .item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #253063;
+      color: var(--cyan);
+    }
+    .badge.won { background: var(--bright-gold); color: var(--bg); }
+    .mini-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .mini-btn {
+      background: #232C59;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .mini-btn.convert { border-color: var(--bright-gold); color: var(--bright-gold); font-weight: 700; }
+    .mini-btn.del { border-color: var(--pink); color: var(--pink); }
+    .status { margin-top: 10px; font-size: 0.82rem; color: var(--pink); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <h1>Mini CRM + ERP Lead-to-Invoice Suite</h1>
+        <div style="font-size:0.86rem;color:var(--muted);">Micro-SaaS #22 · DR-TRTT-OPS-001 · Connected CRM Pipeline &amp; ERP Billing Ledger</div>
+      </div>
+      <span class="pill">CRM + ERP v0.1</span>
+    </header>
+
+    <section class="kpi-bar">
+      <div class="kpi">
+        <span>CRM Pipeline Value</span>
+        <strong id="kpiPipeline">0</strong>
+      </div>
+      <div class="kpi">
+        <span>ERP Invoiced Revenue</span>
+        <strong id="kpiRevenue">0</strong>
+      </div>
+      <div class="kpi">
+        <span>ERP Logged Expenses</span>
+        <strong id="kpiExpense">0</strong>
+      </div>
+      <div class="kpi">
+        <span>ERP Net Profit</span>
+        <strong id="kpiProfit">0</strong>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. CRM Module — Client &amp; Deal Pipeline</h2>
+        <div class="row2">
+          <div>
+            <label for="currencySelect">Workspace Currency</label>
+            <select id="currencySelect">
+              <option value="BDT ৳" selected>BDT (৳) — Bangladesh</option>
+              <option value="USD $">USD ($) — Global / US</option>
+              <option value="EUR €">EUR (€) — Europe</option>
+            </select>
+          </div>
+          <div>
+            <label for="leadStage">Deal Stage</label>
+            <select id="leadStage">
+              <option value="Lead">New Lead</option>
+              <option value="Proposal">Proposal Sent</option>
+              <option value="Won" selected>Won (Ready to Bill)</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="clientName">Client / Business Name</label>
+        <input id="clientName" type="text" placeholder="e.g. Banani Roast Cafe / Apex Agency">
+
+        <div class="row2">
+          <div>
+            <label for="serviceScope">Service / Package</label>
+            <input id="serviceScope" type="text" placeholder="e.g. POS + AI Workflow Setup">
+          </div>
+          <div>
+            <label for="dealValue">Deal Amount</label>
+            <input id="dealValue" type="number" min="0" step="50" value="15000">
+          </div>
+        </div>
+
+        <div class="btns">
+          <button type="button" class="primary" id="addLeadBtn">Add to CRM</button>
+          <button type="button" class="ghost" id="exportCsvBtn">Export CSV</button>
+        </div>
+
+        <div class="list" id="crmList"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. ERP Module — Auto-Invoice &amp; Expense Ledger</h2>
+        <div class="row2">
+          <div>
+            <label for="vatPct">Tax / VAT (%)</label>
+            <input id="vatPct" type="number" min="0" max="30" step="0.5" value="5">
+          </div>
+          <div>
+            <label for="expenseInput">Add Business Expense</label>
+            <input id="expenseInput" type="number" min="0" step="50" placeholder="e.g. 2500">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="expenseNote">Expense Note</label>
+            <input id="expenseNote" type="text" placeholder="e.g. Domain, API &amp; Ads">
+          </div>
+          <div style="display:flex;align-items:end;">
+            <button type="button" class="ghost" id="addExpenseBtn" style="width:100%;">Log Expense</button>
+          </div>
+        </div>
+
+        <label for="erpInvoiceBox">Generated ERP Invoice &amp; Ledger Summary</label>
+        <textarea id="erpInvoiceBox"></textarea>
+
+        <div class="btns">
+          <button type="button" class="primary" id="copyErpBtn">Copy Invoice / Ledger</button>
+          <button type="button" class="ghost" id="dlErpBtn">Download .TXT</button>
+          <button type="button" class="ghost" id="resetDemoBtn">Reset Sample Data</button>
+        </div>
+        <div class="status" id="statusBar">CRM and ERP connected locally via browser storage.</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "trtt_mini_crm_erp_v1";
+
+      const currencySelect = document.getElementById("currencySelect");
+      const leadStage = document.getElementById("leadStage");
+      const clientName = document.getElementById("clientName");
+      const serviceScope = document.getElementById("serviceScope");
+      const dealValue = document.getElementById("dealValue");
+      const vatPct = document.getElementById("vatPct");
+      const expenseInput = document.getElementById("expenseInput");
+      const expenseNote = document.getElementById("expenseNote");
+      const crmList = document.getElementById("crmList");
+      const erpInvoiceBox = document.getElementById("erpInvoiceBox");
+      const statusBar = document.getElementById("statusBar");
+
+      const kpiPipeline = document.getElementById("kpiPipeline");
+      const kpiRevenue = document.getElementById("kpiRevenue");
+      const kpiExpense = document.getElementById("kpiExpense");
+      const kpiProfit = document.getElementById("kpiProfit");
+
+      const defaultState = {
+        currency: "BDT ৳",
+        vat: 5,
+        leads: [
+          { id: 1, client: "Dhaka Brew & Bistro", scope: "Cafe POS + Receipt SaaS", amount: 12000, stage: "Won", invoiced: true },
+          { id: 2, client: "NorthStar Digital Agency", scope: "AI Prompt & Outreach Pack", amount: 25000, stage: "Proposal", invoiced: false }
+        ],
+        invoices: [
+          { invNo: "ERP-101", client: "Dhaka Brew & Bistro", scope: "Cafe POS + Receipt SaaS", base: 12000, vatRate: 5, total: 12600, date: new Date().toLocaleDateString("en-GB") }
+        ],
+        expenses: [
+          { note: "Hosting & Domain Ops", amount: 2000 }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(defaultState));
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function fmtMoney(num) {
+        const prefix = state.currency.split(" ")[1] || "";
+        return prefix + Number(num || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      }
+
+      function convertLeadToInvoice(leadId) {
+        const lead = state.leads.find((l) => l.id === leadId);
+        if (!lead) return;
+        lead.stage = "Won";
+        const rate = Math.max(0, parseFloat(vatPct.value) || 0);
+        const total = Math.round((lead.amount + (lead.amount * rate) / 100) * 100) / 100;
+        const invNo = "ERP-" + (101 + state.invoices.length);
+        state.invoices.unshift({
+          invNo: invNo,
+          client: lead.client,
+          scope: lead.scope,
+          base: lead.amount,
+          vatRate: rate,
+          total: total,
+          date: new Date().toLocaleDateString("en-GB")
+        });
+        lead.invoiced = true;
+        saveState();
+        render();
+        statusBar.textContent = "Converted CRM deal '" + lead.client + "' into ERP Invoice " + invNo + ".";
+      }
+
+      function render() {
+        currencySelect.value = state.currency;
+        vatPct.value = state.vat;
+
+        crmList.innerHTML = "";
+        state.leads.forEach((lead) => {
+          const div = document.createElement("div");
+          div.className = "item";
+          const isWon = lead.stage === "Won";
+          div.innerHTML =
+            "<div class=\"item-top\">" +
+              "<strong>" + lead.client + " — " + fmtMoney(lead.amount) + "</strong>" +
+              "<span class=\"badge " + (isWon ? "won" : "") + "\">" + lead.stage + (lead.invoiced ? " · Billed" : "") + "</span>" +
+            "</div>" +
+            "<div style=\"color:var(--muted);\">" + lead.scope + "</div>" +
+            "<div class=\"mini-actions\">" +
+              "<button type=\"button\" class=\"mini-btn convert\" data-act=\"invoice\" data-id=\"" + lead.id + "\">Send to ERP Invoice</button>" +
+              "<button type=\"button\" class=\"mini-btn\" data-act=\"stage\" data-id=\"" + lead.id + "\">Cycle Stage</button>" +
+              "<button type=\"button\" class=\"mini-btn del\" data-act=\"del\" data-id=\"" + lead.id + "\">Remove</button>" +
+            "</div>";
+          crmList.appendChild(div);
+        });
+
+        crmList.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const id = Number(btn.getAttribute("data-id"));
+            const act = btn.getAttribute("data-act");
+            if (act === "invoice") {
+              convertLeadToInvoice(id);
+            } else if (act === "stage") {
+              const target = state.leads.find((l) => l.id === id);
+              if (target) {
+                const order = ["Lead", "Proposal", "Won"];
+                target.stage = order[(order.indexOf(target.stage) + 1) % order.length];
+                saveState();
+                render();
+              }
+            } else if (act === "del") {
+              state.leads = state.leads.filter((l) => l.id !== id);
+              saveState();
+              render();
+            }
+          });
+        });
+
+        const pipelineTotal = state.leads.reduce((s, l) => s + Number(l.amount || 0), 0);
+        const revenueTotal = state.invoices.reduce((s, inv) => s + Number(inv.total || 0), 0);
+        const expenseTotal = state.expenses.reduce((s, ex) => s + Number(ex.amount || 0), 0);
+        const netProfit = revenueTotal - expenseTotal;
+
+        kpiPipeline.textContent = fmtMoney(pipelineTotal);
+        kpiRevenue.textContent = fmtMoney(revenueTotal);
+        kpiExpense.textContent = fmtMoney(expenseTotal);
+        kpiProfit.textContent = fmtMoney(netProfit);
+
+        const latestInv = state.invoices[0];
+        const invLines = latestInv
+          ? [
+              "=== LATEST ERP INVOICE (" + latestInv.invNo + ") ===",
+              "Date: " + latestInv.date,
+              "Client: " + latestInv.client,
+              "Service: " + latestInv.scope,
+              "Base Amount: " + fmtMoney(latestInv.base),
+              "VAT / Tax (" + latestInv.vatRate + "%): " + fmtMoney(latestInv.total - latestInv.base),
+              "TOTAL DUE: " + fmtMoney(latestInv.total),
+              ""
+            ]
+          : ["No ERP invoices generated yet.", ""];
+
+        const ledgerLines = [
+          "=== ERP CASHFLOW SUMMARY (" + state.currency + ") ===",
+          "Total Invoices Issued: " + state.invoices.length + " (" + fmtMoney(revenueTotal) + ")",
+          "Total Expenses Logged: " + state.expenses.length + " (" + fmtMoney(expenseTotal) + ")",
+          "Net Operating Profit: " + fmtMoney(netProfit)
+        ];
+
+        erpInvoiceBox.value = invLines.concat(ledgerLines).join("\n");
+      }
+
+      document.getElementById("addLeadBtn").addEventListener("click", function () {
+        const client = clientName.value.trim();
+        const scope = serviceScope.value.trim() || "Custom Micro-SaaS Setup";
+        const amount = Math.max(0, parseFloat(dealValue.value) || 0);
+        const stage = leadStage.value;
+        if (!client) {
+          statusBar.textContent = "Enter a client name first.";
+          return;
+        }
+        const newLead = {
+          id: Date.now(),
+          client: client,
+          scope: scope,
+          amount: amount,
+          stage: stage,
+          invoiced: false
+        };
+        state.leads.unshift(newLead);
+        clientName.value = "";
+        serviceScope.value = "";
+        saveState();
+        if (stage === "Won") {
+          convertLeadToInvoice(newLead.id);
+        } else {
+          render();
+          statusBar.textContent = "Added '" + client + "' to CRM pipeline.";
+        }
+      });
+
+      document.getElementById("addExpenseBtn").addEventListener("click", function () {
+        const amt = Math.max(0, parseFloat(expenseInput.value) || 0);
+        const note = expenseNote.value.trim() || "Operations Expense";
+        if (amt <= 0) {
+          statusBar.textContent = "Enter an expense amount greater than 0.";
+          return;
+        }
+        state.expenses.unshift({ note: note, amount: amt });
+        expenseInput.value = "";
+        expenseNote.value = "";
+        saveState();
+        render();
+        statusBar.textContent = "Logged ERP expense: " + fmtMoney(amt) + " (" + note + ").";
+      });
+
+      currencySelect.addEventListener("change", function () {
+        state.currency = currencySelect.value;
+        saveState();
+        render();
+      });
+
+      vatPct.addEventListener("input", function () {
+        state.vat = Math.max(0, parseFloat(vatPct.value) || 0);
+        saveState();
+        render();
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", function () {
+        const rows = [["Client", "Scope", "Amount", "Stage", "Invoiced"]];
+        state.leads.forEach((l) => {
+          rows.push([l.client, l.scope, l.amount, l.stage, l.invoiced ? "Yes" : "No"]);
+        });
+        const csv = rows.map((r) => r.map((v) => "\"" + String(v).replace(/"/g, "\"\"") + "\"").join(",")).join("\n");
+        const blob = new Blob([csv + "\n"], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "trtt_crm_erp_export.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        statusBar.textContent = "Exported CRM & billing records to CSV.";
+      });
+
+      document.getElementById("copyErpBtn").addEventListener("click", function () {
+        erpInvoiceBox.select();
+        document.execCommand("copy");
+        statusBar.textContent = "Copied ERP invoice & ledger to clipboard.";
+      });
+
+      document.getElementById("dlErpBtn").addEventListener("click", function () {
+        const blob = new Blob([erpInvoiceBox.value + "\n"], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "trtt_erp_invoice_ledger.txt";
+        a.click();
+        URL.revokeObjectURL(url);
+        statusBar.textContent = "Downloaded trtt_erp_invoice_ledger.txt.";
+      });
+
+      document.getElementById("resetDemoBtn").addEventListener("click", function () {
+        state = JSON.parse(JSON.stringify(defaultState));
+        saveState();
+        render();
+        statusBar.textContent = "Reset to sample CRM + ERP data.";
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
