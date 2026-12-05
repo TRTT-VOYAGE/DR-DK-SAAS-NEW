@@ -150,3 +150,11 @@ These are scoped source observations, not a full security audit or live producti
 - Implementation branch: `feature/category-mega-menu-folder-navigation-2026-12-05`; PR: [#16](https://github.com/TRTT-VOYAGE/DR-DK-SAAS-NEW/pull/16).
 - Source read-back: PASS. Browser/runtime interaction: NOT TESTED at authoring time; GitHub Actions validation pending.
 - No production deployment or publication performed.
+
+
+## 2026-12-05 — Supplemental SaaS and repository-folder navigation
+
+- A category mega-menu was merged to `main` by a concurrent repository change at commit `15d785450f98d8311a1aa2b3082c6a4cc39b60d6`; the duplicate conflicting PR #17 was closed as superseded, not merged.
+- Follow-up scope: preserve the merged category menu and add a separate expandable navigation panel for all 21 `saas_mvp/` HTML pages, the 500 Tools Command Center/catalogues, and direct links to all seven repository folders (`.github`, `docs`, `navigation`, `saas`, `saas_mvp`, `scripts`, `tests`).
+- Implementation: `navigation/saas-folder-navigation.js`, loaded by `index.html`; focused regression test: `tests/test_saas_folder_navigation.py`.
+- Feature branch: `feature/saas-mvp-and-folder-navigation-20261205`. PR and checks are pending at time of this entry. Live browser rendering and deployed-site navigation remain NOT TESTED; no deployment performed.
