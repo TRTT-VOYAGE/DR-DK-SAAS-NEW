@@ -28,4 +28,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run ERP and CRM MVP tests
-        run: python -m unittest tests/test_erp_crm_mvp.py -v
+        run: python -m unittest discover -s tests -p "test_erp_crm_mvp.py" -v
