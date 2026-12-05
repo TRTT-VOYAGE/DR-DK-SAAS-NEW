@@ -6,6 +6,7 @@ on:
       - "saas_mvp/trtt_crm.html"
       - "saas_mvp/trtt_erp.html"
       - "tests/test_erp_crm_mvp.py"
+      - "ERP-CRM.md"
       - ".github/workflows/erp-crm-mvp-validation.yml"
   push:
     branches: [main]
