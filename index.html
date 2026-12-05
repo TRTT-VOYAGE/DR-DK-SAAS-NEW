@@ -125,6 +125,31 @@
       .clear-button { min-height:44px; }
     }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
+  
+    /* DR-DK category mega-menu */
+    .mega-menu-wrap{position:relative}
+    .menu-toggle{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--dk-gold);border-radius:11px;background:rgba(214,165,66,.12);color:var(--dk-white);padding:11px 15px;font:700 .9rem system-ui;cursor:pointer}
+    .menu-toggle .menu-glyph{color:var(--dk-diamond);font-size:1.15rem}
+    .mega-panel{position:absolute;z-index:30;top:calc(100% + 12px);right:0;width:min(920px,calc(100vw - 24px));max-height:min(78vh,720px);overflow:auto;padding:22px;border:1px solid rgba(214,165,66,.6);border-radius:18px;background:#151a34;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+    .mega-panel[hidden]{display:none}
+    .mega-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    .mega-panel-head h2{margin:0;font-size:1.1rem}
+    .menu-close{border:1px solid var(--line);border-radius:9px;background:var(--surface-raised);color:white;padding:7px 11px;cursor:pointer}
+    .mega-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .mega-category{min-width:0;padding:14px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}
+    .mega-category h3{margin:0 0 10px;color:var(--dk-gold);font-size:.88rem}
+    .mega-category ul,.folder-links{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+    .mega-category a,.folder-links a{color:var(--muted);font-size:.82rem;text-decoration:none;overflow-wrap:anywhere}
+    .mega-category a:hover,.folder-links a:hover{color:var(--dk-diamond);text-decoration:underline}
+    .mega-category-count{color:var(--dk-pink);font-weight:700}
+    .folder-area{margin-top:17px;padding:15px;border:1px solid var(--line);border-radius:13px}
+    .folder-area h3{margin:0 0 10px;color:var(--dk-gold);font-size:.9rem}
+    .folder-links{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .folder-links a{display:block;padding:9px 10px;border-radius:8px;background:rgba(255,255,255,.045)}
+    .folder-note{margin:10px 0 0;color:var(--muted);font-size:.74rem}
+    @media(max-width:720px){.mega-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.folder-links{grid-template-columns:repeat(2,minmax(0,1fr))}.mega-panel{right:-4px;padding:14px}}
+    @media(max-width:440px){.mega-category-grid{grid-template-columns:1fr}.header-inner{align-items:flex-start}.mega-panel{width:calc(100vw - 22px)}}
+
   </style>
 </head>
 <body>
@@ -135,7 +160,26 @@
         <span class="crest" aria-hidden="true">TR</span>
         <span><span class="brand-name">TRTT Voyage</span><span class="brand-subtitle">DR-DK SOVEREIGN AI OS 👑💎</span></span>
       </a>
-      <a class="top-link" href="https://trttvoyage.com/">Official TRTT Voyage ↗</a>
+      <div class="mega-menu-wrap">
+        <button class="menu-toggle" id="mega-menu-toggle" type="button" aria-expanded="false" aria-controls="mega-menu-panel"><span class="menu-glyph" aria-hidden="true">☰</span> Browse all categories</button>
+        <a class="top-link" href="https://trttvoyage.com/">Official TRTT Voyage ↗</a>
+        <section class="mega-panel" id="mega-menu-panel" aria-label="All categories and repository folders" hidden>
+          <div class="mega-panel-head"><h2>👑💎 TRTT Voyage — complete navigation</h2><button class="menu-close" id="mega-menu-close" type="button">Close ✕</button></div>
+          <div class="mega-category-grid" id="mega-category-grid"></div>
+          <div class="folder-area"><h3>Repository folders &amp; source navigation</h3>
+            <ul class="folder-links">
+              <li><a href="https://github.com/TRTT-VOYAGE/DR-DK-SAAS-NEW/tree/main/saas">📁 /saas/ — SaaS applications</a></li>
+              <li><a href="https://github.com/TRTT-VOYAGE/DR-DK-SAAS-NEW/tree/main/.github">📁 /.github/ — GitHub governance &amp; workflows</a></li>
+              <li><a href="https://github.com/TRTT-VOYAGE/DR-DK-SAAS-NEW">📂 Repository root — all tracked files</a></li>
+              <li><a href="TOOLS-CATALOG.md">📄 Full tool catalogue</a></li>
+              <li><a href="ERP-CRM.md">📄 ERP &amp; CRM roadmap</a></li>
+              <li><a href="README.md">📄 Repository README</a></li>
+              <li><a href="FORKING.md">📄 Forking &amp; fleet guide</a></li>
+            </ul>
+            <p class="folder-note">Folder links point to directories verified on the repository's main branch. Repository root opens GitHub's full file browser for every other tracked folder and file.</p>
+          </div>
+        </section>
+      </div>
     </div>
   </header>
   <main id="main-content" class="shell" tabindex="-1">
@@ -383,5 +427,63 @@
     }());
   </script>
 <script src="./trtt-owned-navigation.js" defer></script>
+
+  <script>
+    (() => {
+      const toggle = document.getElementById('mega-menu-toggle');
+      const panel = document.getElementById('mega-menu-panel');
+      const close = document.getElementById('mega-menu-close');
+      const grid = document.getElementById('mega-category-grid');
+      const cards = [...document.querySelectorAll('.tool-card')];
+      if (!toggle || !panel || !grid) return;
+      const groups = new Map();
+      cards.forEach((card, index) => {
+        const category = card.dataset.category || 'Other';
+        if (!groups.has(category)) groups.set(category, []);
+        const title = card.querySelector('h3')?.textContent?.trim() || 'Untitled tool';
+        const href = card.querySelector('.launch-link')?.getAttribute('href');
+        if (href) groups.get(category).push({title, href, index: index + 1});
+      });
+      groups.forEach((items, category) => {
+        const section = document.createElement('section');
+        section.className = 'mega-category';
+        const heading = document.createElement('h3');
+        heading.textContent = category + ' ';
+        const count = document.createElement('span');
+        count.className = 'mega-category-count';
+        count.textContent = '(' + items.length + ')';
+        heading.append(count);
+        const list = document.createElement('ul');
+        items.forEach(item => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = item.href;
+          a.textContent = String(item.index).padStart(2, '0') + ' · ' + item.title;
+          li.append(a);
+          list.append(li);
+        });
+        section.append(heading, list);
+        grid.append(section);
+      });
+      const setOpen = open => {
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open) close.focus();
+        else toggle.focus();
+      };
+      toggle.addEventListener('click', () => setOpen(panel.hidden));
+      close.addEventListener('click', () => setOpen(false));
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !panel.hidden) setOpen(false);
+      });
+      document.addEventListener('click', event => {
+        if (!panel.hidden && !panel.contains(event.target) && !toggle.contains(event.target)) {
+          panel.hidden = true;
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+
 </body>
 </html>
