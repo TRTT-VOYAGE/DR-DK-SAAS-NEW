@@ -158,3 +158,15 @@ These are scoped source observations, not a full security audit or live producti
 - Follow-up scope: preserve the merged category menu and add a separate expandable navigation panel for all 21 `saas_mvp/` HTML pages, the 500 Tools Command Center/catalogues, and direct links to all seven repository folders (`.github`, `docs`, `navigation`, `saas`, `saas_mvp`, `scripts`, `tests`).
 - Implementation: `navigation/saas-folder-navigation.js`, loaded by `index.html`; focused regression test: `tests/test_saas_folder_navigation.py`.
 - Feature branch: `feature/saas-mvp-and-folder-navigation-20261205`. PR and checks are pending at time of this entry. Live browser rendering and deployed-site navigation remain NOT TESTED; no deployment performed.
+
+
+## 2026-12-05 — First separate CRM and ERP MVP implementation
+
+- **CRM source:** `saas_mvp/trtt_crm.html`. Implemented browser-local contacts with email deduplication, lead/opportunity stages, follow-up tasks, search, JSON export/import merge, CSV contact export, and a bounded local audit event list. Rendering uses DOM text nodes/textContent rather than `innerHTML`.
+- **ERP source:** `saas_mvp/trtt_erp.html`. Implemented browser-local SKU/product records, opening stock, receipt/issue/adjustment movements, sales and purchase operational registers, a derived stock ledger, JSON export/import merge, and a guard against negative stock.
+- **Boundary:** CRM and ERP have separate storage keys, models and workflows. No direct CRM↔ERP integration is claimed.
+- **Test source:** `tests/test_erp_crm_mvp.py`; CI: `.github/workflows/erp-crm-mvp-validation.yml`. Repository Python validation was expanded to run all `test_*.py` tests.
+- **Verification:** latest feature head `34e8e2d37c564150ee8df18bd662209ab53bb344`; ERP/CRM MVP validation run 47561429904 PASS; repository Python test validation run 47561429869 PASS. Files were read back from the feature branch.
+- **Limitations:** browser interaction, accessibility, cross-device behavior and real data migration are NOT TESTED. Both apps use browser-local storage only. Authentication, tenant isolation, hosted database, multi-user access, cloud backup, billing, statutory accounting/tax behavior and external messaging integrations are NOT IMPLEMENTED. Do not use for sensitive customer data, production stock or statutory accounting.
+- **PR:** [#23 — Build separate CRM and ERP operational MVP foundations](https://github.com/TRTT-VOYAGE/DR-DK-SAAS-NEW/pull/23), OPEN; no merge or deployment.
+- **Next:** add browser-level functional tests; design secure hosted persistence, identity and tenant isolation; then deepen CRM activities and ERP purchasing/stock controls. README and live presentation refresh remain deferred by Owner direction.
