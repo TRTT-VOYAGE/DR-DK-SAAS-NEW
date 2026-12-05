@@ -139,3 +139,14 @@ These are scoped source observations, not a full security audit or live producti
 
 ---
 **Truth standard:** This is a product charter and decision log, not proof that ERP, CRM or a hosted SaaS is already complete.
+
+## 10. Repository navigation decision log
+
+### 2026-12-05 — Category mega-menu and folder navigation
+- Owner requested a category-based menu from this repository so visitors can navigate the tool collection and repository folders.
+- Implemented a responsive mega-menu in `index.html`; category groups and tool links are generated from the existing tool cards to avoid a second hard-coded catalogue.
+- Added direct folder links only for verified directories: `saas/` (verified by `saas/500-tools-command-center.html`) and `.github/` (verified by `.github/TRTT-SOVEREIGN-CORE.md`). The GitHub repository root link provides access to the complete tracked folder/file tree.
+- Added links to `TOOLS-CATALOG.md`, `ERP-CRM.md`, `README.md`, and `FORKING.md`.
+- Implementation branch: `feature/category-mega-menu-folder-navigation-2026-12-05`; PR: [#16](https://github.com/TRTT-VOYAGE/DR-DK-SAAS-NEW/pull/16).
+- Source read-back: PASS. Browser/runtime interaction: NOT TESTED at authoring time; GitHub Actions validation pending.
+- No production deployment or publication performed.
