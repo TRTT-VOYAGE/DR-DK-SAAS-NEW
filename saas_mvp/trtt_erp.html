@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRTT ERP — Operations & Inventory Foundation</title>
+<style>
+:root{color-scheme:dark;--bg:#11152D;--panel:#192042;--gold:#D6A542;--pink:#E98BAF;--cyan:#67E8F9;--white:#fff;--muted:#cbd5e1;--line:#334175}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--white);font:15px/1.5 system-ui,Arial,sans-serif}main{max-width:1180px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--gold);padding-bottom:16px;margin-bottom:18px}
+h1{font-size:1.55rem;color:#ffd700;margin:0}h2{font-size:1.05rem;color:var(--cyan);margin:0 0 12px}
+small,.muted{color:var(--muted)}.notice{padding:12px;border:1px solid var(--gold);border-radius:10px;background:#24213a;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;color:var(--muted);font-size:.84rem;margin:10px 0 4px}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:white;font:inherit}
+button{border:1px solid var(--gold);border-radius:8px;padding:9px 13px;background:#ffd700;color:#11152d;font-weight:700;cursor:pointer;margin:8px 6px 0 0}button.secondary{background:transparent;color:#ffd700}button.danger{background:transparent;color:var(--pink);border-color:var(--pink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.list{display:grid;gap:8px;margin-top:12px}.item{padding:10px;border:1px solid var(--line);border-radius:8px;background:#11152d}.item strong{color:#ffd700}.tag{color:var(--cyan);font-size:.8rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}.stat{background:var(--panel);border:1px solid var(--line);padding:12px;border-radius:10px}.stat b{display:block;color:#ffd700;font-size:1.3rem}
+#status{min-height:1.5em;color:var(--cyan)}@media(max-width:520px){body{padding:12px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><div><h1>TRTT ERP</h1><div class="muted">Products · Stock ledger · Sales & purchasing records</div></div><strong>DR-DK · ERP MVP</strong></header>
+<div class="notice"><strong>Local-only foundation:</strong> data is stored in this browser. This is not a general ledger, tax engine, hosted ERP, or accounting-compliance product. No login, multi-user controls, cloud backup, or external integrations. Stock actions are recorded as append-only events in this browser-local dataset.</div>
+<section class="stats"><div class="stat">Products<b id="productCount">0</b></div><div class="stat">Units on hand<b id="stockCount">0</b></div><div class="stat">Sales orders<b id="salesCount">0</b></div><div class="stat">Purchase orders<b id="purchaseCount">0</b></div></section>
+<div class="grid">
+<section class="card"><h2>Product / SKU master</h2>
+<label for="sku">SKU *</label><input id="sku" maxlength="60">
+<label for="productName">Product name *</label><input id="productName" maxlength="140">
+<div class="row"><div><label for="opening">Opening quantity</label><input id="opening" type="number" min="0" step="1" value="0"></div><div><label for="unit">Unit</label><select id="unit"><option>pcs</option><option>kg</option><option>g</option><option>litre</option><option>box</option><option>service</option></select></div></div>
+<button id="addProduct">Create product</button>
+</section>
+<section class="card"><h2>Stock movement</h2>
+<label for="moveSku">Product SKU *</label><select id="moveSku"></select>
+<div class="row"><div><label for="movement">Movement type</label><select id="movement"><option value="RECEIPT">Receipt / inbound</option><option value="ISSUE">Issue / outbound</option><option value="ADJUSTMENT">Adjustment (+/-)</option></select></div><div><label for="quantity">Quantity *</label><input id="quantity" type="number" step="1" value="1"></div></div>
+<label for="reason">Reason / reference *</label><input id="reason" maxlength="180">
+<button id="recordMovement">Record stock event</button>
+</section>
+<section class="card"><h2>Sales order register</h2>
+<label for="customer">Customer / reference *</label><input id="customer" maxlength="140">
+<div class="row"><div><label for="saleSku">SKU *</label><select id="saleSku"></select></div><div><label for="saleQty">Quantity *</label><input id="saleQty" type="number" min="1" step="1" value="1"></div></div>
+<button id="recordSale">Record sale (issues stock)</button>
+<p class="muted">Sale records reserve no credit and create no invoice or accounting journal.</p>
+</section>
+<section class="card"><h2>Purchase order register</h2>
+<label for="supplier">Supplier / reference *</label><input id="supplier" maxlength="140">
+<div class="row"><div><label for="purchaseSku">SKU *</label><select id="purchaseSku"></select></div><div><label for="purchaseQty">Quantity *</label><input id="purchaseQty" type="number" min="1" step="1" value="1"></div></div>
+<button id="recordPurchase">Record receipt (adds stock)</button>
+<p class="muted">Purchase records are operational receipts only; no supplier bill or payable is posted.</p>
+</section>
+<section class="card"><h2>Data portability & safeguards</h2>
+<button class="secondary" id="export">Export ERP JSON</button><label for="importFile">Import JSON backup</label><input id="importFile" type="file" accept="application/json">
+<button class="danger" id="clear">Delete local ERP data</button>
+<p class="muted">Import merges unique records. Keep backups outside this browser. Validate imported records before operational use.</p>
+</section>
+<section class="card"><h2>Current stock</h2><div class="list" id="products"></div></section>
+<section class="card"><h2>Sales & purchase records</h2><div class="list" id="orders"></div></section>
+<section class="card"><h2>Append-only stock event ledger</h2><div class="list" id="ledger"></div></section>
+</div><p id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+(function(){
+"use strict";
+const KEY="trtt.erp.mvp.v1",empty=()=>({products:[],movements:[],orders:[]});
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"null");return x&&["products","movements","orders"].every(k=>Array.isArray(x[k]))?x:empty()}catch{return empty()}}
+let db=load();const $=id=>document.getElementById(id),val=id=>$(id).value.trim();
+const id=()=>globalThis.crypto&&crypto.randomUUID?crypto.randomUUID():"erp-"+Date.now()+"-"+Math.random().toString(16).slice(2);
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function item(parent,title,detail,tag){const n=document.createElement("article");n.className="item";const h=document.createElement("strong");h.textContent=title;n.append(h);const d=document.createElement("div");d.textContent=detail;n.append(d);if(tag){const s=document.createElement("span");s.className="tag";s.textContent=tag;n.append(s)}parent.append(n)}
+function stock(productId){return db.movements.filter(m=>m.productId===productId).reduce((sum,m)=>sum+m.delta,0)}
+function addMovement(productId,type,qty,reason,reference){const p=db.products.find(x=>x.id===productId);if(!p)throw Error("Select a valid product");if(!Number.isInteger(qty)||qty===0)throw Error("Quantity must be a non-zero whole number");let delta=type==="RECEIPT"?Math.abs(qty):type==="ISSUE"?-Math.abs(qty):qty;if(stock(productId)+delta<0)throw Error("Insufficient stock: negative inventory is blocked");db.movements.push({id:id(),productId,sku:p.sku,type,delta,reason,reference:reference||"",at:new Date().toISOString()})}
+function render(){
+$("productCount").textContent=db.products.length;$("stockCount").textContent=db.products.reduce((s,p)=>s+stock(p.id),0);
+$("salesCount").textContent=db.orders.filter(x=>x.type==="SALE").length;$("purchaseCount").textContent=db.orders.filter(x=>x.type==="PURCHASE").length;
+["moveSku","saleSku","purchaseSku"].forEach(k=>{const s=$(k),old=s.value;s.replaceChildren();db.products.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.sku+" — "+p.name;s.append(o)});if(db.products.some(p=>p.id===old))s.value=old});
+const p=$("products");p.replaceChildren();db.products.forEach(x=>item(p,x.sku+" · "+x.name,stock(x.id)+" "+x.unit+" on hand"));
+const o=$("orders");o.replaceChildren();[...db.orders].reverse().slice(0,100).forEach(x=>item(o,x.type+" · "+x.reference,x.party+" · "+x.quantity+" units",x.at));
+const l=$("ledger");l.replaceChildren();[...db.movements].reverse().slice(0,100).forEach(x=>item(l,x.type+" · "+x.sku,(x.delta>0?"+":"")+x.delta+" · "+x.reason,x.at));
+}
+$("addProduct").addEventListener("click",()=>{const sku=val("sku").toUpperCase(),name=val("productName"),opening=Number($("opening").value);if(!sku||!name||!Number.isInteger(opening)||opening<0){$("status").textContent="SKU, name and a non-negative whole opening quantity are required.";return}if(db.products.some(x=>x.sku===sku)){$("status").textContent="SKU already exists.";return}const p={id:id(),sku,name,unit:val("unit"),createdAt:new Date().toISOString()};db.products.push(p);if(opening)addMovement(p.id,"RECEIPT",opening,"Opening balance","OPENING");persist();$("sku").value="";$("productName").value="";$("opening").value="0";$("status").textContent="Product created."});
+$("recordMovement").addEventListener("click",()=>{try{const qty=Number($("quantity").value),type=val("movement"),reason=val("reason");if(!reason)throw Error("Reason/reference is required");if(!Number.isInteger(qty)||qty===0||(type!=="ADJUSTMENT"&&qty<0))throw Error(type==="ADJUSTMENT"?"Adjustment must be a non-zero whole number.":"Enter a positive whole quantity");addMovement(val("moveSku"),type,qty,reason,"MANUAL");persist();$("status").textContent="Stock movement recorded."}catch(e){$("status").textContent=e.message}});
+function order(type,party,skuId,qty){if(!party)throw Error("Party name is required");if(!Number.isInteger(qty)||qty<=0)throw Error("Quantity must be a positive whole number");const p=db.products.find(x=>x.id===skuId);if(!p)throw Error("Select a valid SKU");const reference=type+"-"+new Date().toISOString().replace(/[-:.TZ]/g,"").slice(0,14)+"-"+(db.orders.length+1);addMovement(p.id,type==="SALE"?"ISSUE":"RECEIPT",qty,type+" "+reference,reference);db.orders.push({id:id(),type,party,productId:p.id,sku:p.sku,quantity:qty,reference,at:new Date().toISOString()})}
+$("recordSale").addEventListener("click",()=>{try{order("SALE",val("customer"),val("saleSku"),Number($("saleQty").value));persist();$("status").textContent="Sale recorded and stock issued."}catch(e){$("status").textContent=e.message}});
+$("recordPurchase").addEventListener("click",()=>{try{order("PURCHASE",val("supplier"),val("purchaseSku"),Number($("purchaseQty").value));persist();$("status").textContent="Purchase receipt recorded and stock increased."}catch(e){$("status").textContent=e.message}});
+function download(name,data){const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$("export").addEventListener("click",()=>download("trtt-erp-export.json",JSON.stringify(db,null,2)));
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());for(const k of ["products","movements","orders"])if(!Array.isArray(x[k]))throw Error("Invalid backup: "+k+" must be an array");for(const k of ["products","movements","orders"]){const ids=new Set(db[k].map(v=>v.id));x[k].forEach(v=>{if(v&&typeof v.id==="string"&&!ids.has(v.id)){db[k].push(v);ids.add(v.id)}})}persist();$("status").textContent="Backup merged. Reconcile stock before use."}catch(err){$("status").textContent=err.message}finally{e.target.value=""}});
+$("clear").addEventListener("click",()=>{if(!confirm("Permanently delete ERP data stored in this browser?"))return;db=empty();localStorage.removeItem(KEY);render();$("status").textContent="Local ERP data deleted."});
+render();
+})();
+</script></body></html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRTT CRM — Customer & Pipeline Workspace</title>
+<style>
+:root{color-scheme:dark;--bg:#11152D;--panel:#192042;--gold:#D6A542;--pink:#E98BAF;--cyan:#67E8F9;--white:#fff;--muted:#cbd5e1;--line:#334175}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--white);font:15px/1.5 system-ui,Arial,sans-serif}
+main{max-width:1180px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--gold);padding-bottom:16px;margin-bottom:18px}
+h1{font-size:1.55rem;color:#ffd700;margin:0}h2{font-size:1.05rem;color:var(--cyan);margin:0 0 12px}
+small,.muted{color:var(--muted)}.notice{padding:12px;border:1px solid var(--gold);border-radius:10px;background:#24213a;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;color:var(--muted);font-size:.84rem;margin:10px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:white;font:inherit}
+button{border:1px solid var(--gold);border-radius:8px;padding:9px 13px;background:#ffd700;color:#11152d;font-weight:700;cursor:pointer;margin:8px 6px 0 0}
+button.secondary{background:transparent;color:#ffd700}button.danger{background:transparent;color:var(--pink);border-color:var(--pink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.list{display:grid;gap:8px;margin-top:12px}.item{padding:10px;border:1px solid var(--line);border-radius:8px;background:#11152d}
+.item strong{color:#ffd700}.tag{color:var(--cyan);font-size:.8rem}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}.stat{background:var(--panel);border:1px solid var(--line);padding:12px;border-radius:10px}.stat b{display:block;color:#ffd700;font-size:1.3rem}
+#status{min-height:1.5em;color:var(--cyan)}@media(max-width:520px){body{padding:12px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><div><h1>TRTT CRM</h1><div class="muted">Customer records · Leads · Pipeline · Follow-ups</div></div><strong>DR-DK · CRM MVP</strong></header>
+<div class="notice"><strong>Local-only MVP:</strong> records stay in this browser using localStorage. No login, cloud sync, multi-user access, email/SMS integration or production backup is provided. Export your data regularly. Do not enter sensitive customer information.</div>
+<section class="stats"><div class="stat">Contacts<b id="contactCount">0</b></div><div class="stat">Open leads<b id="openCount">0</b></div><div class="stat">Pipeline value<b id="pipelineValue">0</b></div><div class="stat">Due follow-ups<b id="taskCount">0</b></div></section>
+<div class="grid">
+<section class="card"><h2>Add contact / company</h2>
+<label for="name">Name or company *</label><input id="name" maxlength="120" required>
+<div class="row"><div><label for="email">Email</label><input id="email" type="email" maxlength="180"></div><div><label for="phone">Phone</label><input id="phone" maxlength="40"></div></div>
+<label for="company">Company</label><input id="company" maxlength="120">
+<label for="source">Lead source</label><select id="source"><option>Website</option><option>Referral</option><option>Social</option><option>Event</option><option>Other</option></select>
+<button id="addContact">Save contact</button>
+</section>
+<section class="card"><h2>Create lead / opportunity</h2>
+<label for="leadContact">Contact or company *</label><input id="leadContact" maxlength="120">
+<label for="deal">Opportunity *</label><input id="deal" maxlength="140">
+<div class="row"><div><label for="value">Estimated value</label><input id="value" type="number" min="0" step="0.01" value="0"></div><div><label for="currency">Currency</label><select id="currency"><option>EUR</option><option>USD</option><option>GBP</option><option>BDT</option></select></div></div>
+<label for="stage">Pipeline stage</label><select id="stage"><option>New</option><option>Qualified</option><option>Proposal</option><option>Negotiation</option><option>Won</option><option>Lost</option></select>
+<button id="addLead">Add opportunity</button>
+</section>
+<section class="card"><h2>Follow-up task</h2>
+<label for="taskTitle">Task *</label><input id="taskTitle" maxlength="160">
+<label for="taskContact">Related contact / lead</label><input id="taskContact" maxlength="120">
+<label for="due">Due date</label><input id="due" type="date">
+<button id="addTask">Add follow-up</button>
+</section>
+<section class="card"><h2>Search and data portability</h2>
+<label for="search">Search contacts, companies and opportunities</label><input id="search" type="search" placeholder="Type to filter">
+<button class="secondary" id="export">Export CRM JSON</button><button class="secondary" id="exportCsv">Export contacts CSV</button>
+<label for="importFile">Import a previous CRM JSON export</label><input id="importFile" type="file" accept="application/json">
+<p class="muted">Import merges records by ID. Validate the source file before importing.</p>
+<button class="danger" id="clear">Delete local CRM data</button>
+</section>
+</div>
+<div class="grid" style="margin-top:16px">
+<section class="card"><h2>Contacts</h2><div class="list" id="contacts"></div></section>
+<section class="card"><h2>Sales pipeline</h2><div class="list" id="leads"></div></section>
+<section class="card"><h2>Follow-ups</h2><div class="list" id="tasks"></div></section>
+<section class="card"><h2>Audit events (browser-local)</h2><div class="list" id="audit"></div></section>
+</div><p id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+(function(){
+"use strict";
+const KEY="trtt.crm.mvp.v1";
+const empty=()=>({contacts:[],leads:[],tasks:[],audit:[]});
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"null");return x&&Array.isArray(x.contacts)&&Array.isArray(x.leads)&&Array.isArray(x.tasks)&&Array.isArray(x.audit)?x:empty()}catch{return empty()}}
+let db=load();
+const $=id=>document.getElementById(id);
+const id=()=>globalThis.crypto&&crypto.randomUUID?crypto.randomUUID():"crm-"+Date.now()+"-"+Math.random().toString(16).slice(2);
+function save(action,entity,recordId){db.audit.unshift({id:id(),at:new Date().toISOString(),action,entity,recordId});db.audit=db.audit.slice(0,500);localStorage.setItem(KEY,JSON.stringify(db));render()}
+function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
+function card(container,title,detail,tag){const n=el("article",undefined,"item");const h=el("strong",title);n.append(h,el("div",detail||""));if(tag)n.append(el("span",tag,"tag"));container.append(n)}
+function render(){
+$("contactCount").textContent=db.contacts.length;
+const open=db.leads.filter(x=>!["Won","Lost"].includes(x.stage));
+$("openCount").textContent=open.length;
+const currencies=[...new Set(open.map(x=>x.currency))];
+$("pipelineValue").textContent=currencies.length>1?"Mixed":open.length?open.reduce((s,x)=>s+x.value,0).toFixed(2)+" "+currencies[0]:"0";
+$("taskCount").textContent=db.tasks.filter(x=>!x.done).length;
+const q=$("search").value.trim().toLowerCase();
+const c=$("contacts");c.replaceChildren();
+db.contacts.filter(x=>(x.name+" "+x.email+" "+x.company).toLowerCase().includes(q)).forEach(x=>{const n=el("article",undefined,"item");n.append(el("strong",x.name),el("div",x.company||"Individual"),el("small",(x.email||"No email")+" · "+(x.phone||"No phone")));const b=el("button","Delete","danger");b.type="button";b.addEventListener("click",()=>{if(confirm("Delete this contact?")){db.contacts=db.contacts.filter(y=>y.id!==x.id);save("delete","contact",x.id)}});n.append(b);c.append(n)});
+const l=$("leads");l.replaceChildren();
+db.leads.filter(x=>(x.contact+" "+x.title+" "+x.stage).toLowerCase().includes(q)).forEach(x=>{const n=el("article",undefined,"item");n.append(el("strong",x.title),el("div",x.contact+" · "+x.value.toFixed(2)+" "+x.currency),el("span",x.stage,"tag"));const s=document.createElement("select");["New","Qualified","Proposal","Negotiation","Won","Lost"].forEach(v=>{const o=el("option",v);o.value=v;o.selected=v===x.stage;s.append(o)});s.setAttribute("aria-label","Stage for "+x.title);s.addEventListener("change",()=>{x.stage=s.value;save("update-stage","lead",x.id)});n.append(s);l.append(n)});
+const t=$("tasks");t.replaceChildren();
+db.tasks.filter(x=>(x.title+" "+x.contact).toLowerCase().includes(q)).forEach(x=>{const n=el("article",undefined,"item");n.append(el("strong",x.title),el("div",(x.contact||"No linked record")+" · Due "+(x.due||"unscheduled")),el("span",x.done?"Completed":"Open","tag"));const b=el("button",x.done?"Reopen":"Complete","secondary");b.addEventListener("click",()=>{x.done=!x.done;save("toggle-task","task",x.id)});n.append(b);t.append(n)});
+const a=$("audit");a.replaceChildren();db.audit.slice(0,20).forEach(x=>card(a,x.action+" · "+x.entity,x.at+" · "+x.recordId));
+}
+function value(id){return $(id).value.trim()}
+$("addContact").addEventListener("click",()=>{const name=value("name"),email=value("email").toLowerCase();if(!name){$("status").textContent="Contact name is required.";return}if(email&&db.contacts.some(x=>x.email===email)){$("status").textContent="A contact with this email already exists.";return}const x={id:id(),name,email,phone:value("phone"),company:value("company"),source:value("source"),createdAt:new Date().toISOString()};db.contacts.push(x);save("create","contact",x.id);["name","email","phone","company"].forEach(k=>$(k).value="");$("status").textContent="Contact saved in this browser."});
+$("addLead").addEventListener("click",()=>{const contact=value("leadContact"),title=value("deal"),v=Number($("value").value);if(!contact||!title||!Number.isFinite(v)||v<0){$("status").textContent="Contact, opportunity and a non-negative value are required.";return}const x={id:id(),contact,title,value:v,currency:value("currency"),stage:value("stage"),createdAt:new Date().toISOString()};db.leads.push(x);save("create","lead",x.id);$("leadContact").value="";$("deal").value="";$("status").textContent="Opportunity created."});
+$("addTask").addEventListener("click",()=>{const title=value("taskTitle");if(!title){$("status").textContent="Task title is required.";return}const x={id:id(),title,contact:value("taskContact"),due:value("due"),done:false,createdAt:new Date().toISOString()};db.tasks.push(x);save("create","task",x.id);$("taskTitle").value="";$("status").textContent="Follow-up added."});
+$("search").addEventListener("input",render);
+function download(name,data,type){const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=el("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$("export").addEventListener("click",()=>download("trtt-crm-export.json",JSON.stringify(db,null,2),"application/json"));
+$("exportCsv").addEventListener("click",()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=[["name","email","phone","company","source"],...db.contacts.map(x=>[x.name,x.email,x.phone,x.company,x.source])];download("trtt-crm-contacts.csv",rows.map(r=>r.map(q).join(",")).join("\r\n"),"text/csv")});
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());for(const k of ["contacts","leads","tasks","audit"]){if(!Array.isArray(x[k]))throw Error("Invalid CRM export: "+k+" must be an array")}for(const k of ["contacts","leads","tasks","audit"]){const ids=new Set(db[k].map(v=>v.id));x[k].forEach(v=>{if(v&&typeof v.id==="string"&&!ids.has(v.id)){db[k].push(v);ids.add(v.id)}})}save("import","workspace","merge");$("status").textContent="Import merged. Review records before use."}catch(err){$("status").textContent=err.message}finally{e.target.value=""}});
+$("clear").addEventListener("click",()=>{if(!confirm("Permanently delete CRM data stored in this browser?"))return;db=empty();localStorage.removeItem(KEY);render();$("status").textContent="Local CRM data deleted."});
+render();
+})();
+</script></body></html>
