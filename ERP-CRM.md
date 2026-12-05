@@ -139,3 +139,14 @@ These are scoped source observations, not a full security audit or live producti
 
 ---
 **Truth standard:** This is a product charter and decision log, not proof that ERP, CRM or a hosted SaaS is already complete.
+
+
+## 2026-12-05 — Showroom category and repository-folder navigation
+
+- Owner direction: organize the showroom menu by every category and make every repository folder reachable from the navigation.
+- Repository evidence: the main catalogue contains 30 top-level tool cards across six categories; `saas_mvp/` contains 21 HTML pages; `saas/` contains the 500 Tools Command Center; repository folders include `.github/`, `docs/`, `navigation/`, `saas/`, `saas_mvp/`, `scripts/`, and `tests/`.
+- Implemented on feature branch `feature/category-folder-mega-menu-20261205`: responsive category menu discovers the existing catalogue cards, exposes all 21 SaaS MVP page links, links to the 500 Tools catalogue/command centre, and links to all seven source folders. Existing DR-DK universal navigation remains in place.
+- Files: `index.html`, `navigation/showroom-category-menu.js`, `tests/test_showroom_category_menu.py`.
+- Pull request: [#17](https://github.com/TRTT-VOYAGE/DR-DK-SAAS-NEW/pull/17).
+- Evidence: branch read-back passed; GitHub Actions checks for showroom validation, tool-page syntax, static risk inventory, and repository documentation validation passed on the pre-log PR head. Focused new Python test file is committed but not yet confirmed as executed by CI. Live browser rendering and deployed-site navigation remain NOT TESTED; no deployment performed.
+- Status: implementation submitted for review; do not describe the menu as live on the published site until merged and runtime-checked.
