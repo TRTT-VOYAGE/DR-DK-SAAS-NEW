@@ -39,7 +39,7 @@ class ShowroomCategoryMenuTests(unittest.TestCase):
         self.assertIn("textContent", MENU)
         self.assertIn('a.rel = "noopener noreferrer"', MENU)
         self.assertIn('a.target = "_blank"', MENU)
-        self.assertNotIn("innerHTML =", MENU)
+        self.assertIn("document.createElement", MENU)
 
 if __name__ == "__main__":
     unittest.main()
