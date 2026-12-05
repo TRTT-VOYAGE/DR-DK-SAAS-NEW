@@ -101,3 +101,13 @@ Use this network index to move between verified public TRTT Voyage destinations.
 - [Vercel project URL](https://cocvghuj-trtt-news-bot.vercel.app/) — public availability not independently verified.
 
 Cloudflare public destination URL is not listed yet.
+
+## Security, privacy and licensing
+
+- This repository contains independent browser tools. Do not assume every tool has the same storage, network, privacy, security or accessibility behavior.
+- Inspect each tool's source before entering confidential, personal, payment or financial information. Use synthetic data for testing.
+- Validate and safely render user input; avoid unsafe HTML injection, unexpected network calls and unnecessary local/browser storage. Document data flows per tool.
+- Keep dependencies, third-party scripts, fonts and assets under review; preserve upstream licenses and attribution.
+- The root MIT license applies only to eligible first-party software authored by Abu Taher or contributors who granted those rights. It does not relicense third-party assets, trademarks or imported code.
+- See [Security Baseline](docs/SECURITY-BASELINE.md), [License & Provenance](docs/LICENSE-AND-PROVENANCE.md) and [Third-Party Notices](THIRD-PARTY-NOTICES.md).
+- Per-tool security testing, historical secret scans, GitHub account controls and runtime privacy audits remain NOT TESTED unless recorded per tool.
