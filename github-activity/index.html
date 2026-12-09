@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+<title>GitHub Activity &amp; PR Ledger · TRTT Voyage</title>
+<style>
+:root{color-scheme:dark;--bg:#11152D;--panel:#192042;--line:#334175;--gold:#D6A542;--pink:#E98BAF;--cyan:#67E8F9;--white:#fff;--muted:#CBD5E1}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--white);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1120px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--gold);padding-bottom:18px}h1{font-size:clamp(1.45rem,4vw,2.2rem);margin:0;color:var(--gold)}h2{font-size:1.05rem;color:var(--cyan);margin:0 0 12px}
+p{color:var(--muted)}a{color:var(--cyan)}button{border:0;border-radius:8px;background:var(--gold);color:var(--bg);font-weight:800;padding:10px 15px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.status{margin:16px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}.metric{font-size:2rem;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}.label{color:var(--muted);font-size:.9rem}
+.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}.list{display:grid;gap:10px}.item{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.item:last-child{border:0}.item small{display:block;color:var(--muted)}.empty{color:var(--muted);padding:10px 0}footer{margin:24px 0 8px;border-top:1px solid var(--line);padding-top:14px;font-size:.84rem;color:var(--muted)}.notice{font-size:.88rem;color:var(--muted)}
+</style></head><body><main>
+<header class="top"><div><h1>👑 TRTT Voyage · GitHub Activity &amp; PR Ledger</h1><p>Founding tenant · Public GitHub data · 15-minute cache</p></div><button id="refresh" type="button">Refresh data</button></header>
+<p id="status" class="status" role="status" aria-live="polite">Loading public GitHub data…</p>
+<section class="grid" aria-label="Account metrics"><article class="card"><div class="metric" id="repos">—</div><div class="label">Public repositories</div></article><article class="card"><div class="metric" id="followers">—</div><div class="label">Followers</div></article><article class="card"><div class="metric" id="pr-total">—</div><div class="label">Authored public PRs found</div></article><article class="card"><div class="metric" id="pr-merged">—</div><div class="label">Merged public PRs</div></article></section>
+<section class="grid" aria-label="Pull request status"><article class="card"><div class="metric" id="pr-open">—</div><div class="label">Open PRs</div></article><article class="card"><div class="metric" id="pr-closed">—</div><div class="label">Closed without merge</div></article></section>
+<div class="columns"><section class="card"><h2>Latest authored pull requests</h2><div id="pull-requests" class="list"><p class="empty">Waiting for GitHub…</p></div></section><section class="card"><h2>Recent public activity</h2><div id="activity" class="list"><p class="empty">Waiting for GitHub…</p></div></section></div>
+<footer><p id="updated">No successful refresh yet.</p><p class="notice">This first tenant view reads public profile data, public events and public authored PR search results. GitHub public events are limited and are not a complete contribution history. A 12-month contribution calendar and private contribution counts require a separately authorized server-side GitHub OAuth integration; no token is stored in this page. No login, database, billing or multi-user account system is enabled yet.</p><p><a href="https://github.com/TRTT-VOYAGE">Open TRTT-VOYAGE on GitHub</a> · <a href="https://github.com/TRTT-VOYAGE/DR-DK-SAAS-NEW">Product source</a></p></footer>
+</main><script type="module">
+import { TRTT_VOYAGE_TENANT, createGitHubClient, loadTenantLedger } from "./ledger.mjs";
+const status = document.getElementById("status");
+const storage = { getItem(key){try{return window.localStorage.getItem(key)}catch{return null}}, setItem(key,value){try{window.localStorage.setItem(key,value)}catch{/* optional cache */}} };
+const client = createGitHubClient({ storage });
+const number = (id,value) => { document.getElementById(id).textContent = Number(value).toLocaleString(); };
+const makeItem = (container,title,detail,href) => { const item=document.createElement("div");item.className="item";const link=document.createElement("a");link.href=href;link.textContent=title;link.rel="noopener noreferrer";const small=document.createElement("small");small.textContent=detail;item.append(link,small);container.append(item); };
+async function refresh(){status.textContent="Loading TRTT Voyage public GitHub data…";document.getElementById("refresh").disabled=true;try{
+const data=await loadTenantLedger(TRTT_VOYAGE_TENANT,client);number("repos",data.profile.publicRepos);number("followers",data.profile.followers);number("pr-total",data.prLedger.total);number("pr-merged",data.prLedger.merged);number("pr-open",data.prLedger.open);number("pr-closed",data.prLedger.closedWithoutMerge);
+const prs=document.getElementById("pull-requests");prs.replaceChildren();data.recentPullRequests.forEach(pr=>makeItem(prs,pr.title||"Untitled pull request","#"+pr.number+" · "+pr.state+" · updated "+new Date(pr.updated_at).toLocaleString(),pr.html_url));if(!data.recentPullRequests.length)prs.textContent="No public authored pull requests were returned."; 
+const activity=document.getElementById("activity");activity.replaceChildren();data.publicEvents.forEach(event=>makeItem(activity,event.type.replace(/Event$/,""),event.repository+" · "+new Date(event.createdAt).toLocaleString(),event.url));if(!data.publicEvents.length)activity.textContent="No recent public events were returned."; 
+status.textContent=data.tenant.displayName+" · "+data.visibility+" · cache window 15 minutes";document.getElementById("updated").textContent="Last successful view: "+new Date().toLocaleString()+". "+data.activityWindow+". "
+}catch(error){status.textContent=error instanceof Error?error.message:"GitHub data could not be loaded."}finally{document.getElementById("refresh").disabled=false}}
+document.getElementById("refresh").addEventListener("click",refresh);refresh();
+</script></body></html>

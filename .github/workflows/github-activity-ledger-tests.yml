@@ -1,0 +1,26 @@
+name: GitHub Activity Ledger tests
+
+on:
+  pull_request:
+    paths:
+      - "github-activity/**"
+      - "tests/github-activity-ledger.test.mjs"
+      - "docs/GITHUB-ACTIVITY-SAAS-ARCHITECTURE.md"
+      - ".github/workflows/github-activity-ledger-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check ledger module syntax
+        run: node --check github-activity/ledger.mjs
+      - name: Run tenant and ledger unit tests
+        run: node --test tests/github-activity-ledger.test.mjs
