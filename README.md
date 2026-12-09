@@ -50,6 +50,12 @@ TRTT Voyage Free Tools brings together 30 standalone HTML tool pages and a light
 
 The [500 Tools Command Center](saas/500-tools-command-center.html) turns the original owner-authored [500 ideas list](500-TOOLS-LIST.md) into a searchable, shortlistable product-discovery workspace. It scores opportunities and exports CSV while preserving every source idea. The current implementation is a browser-local MVP, not a hosted multi-user SaaS. See [T-2 SaaS portfolio roadmap](T2-SAAS-PORTFOLIO.md).
 
+## GitHub Analytics · Founding Tenant
+
+Open the [TRTT Voyage GitHub Activity & PR Ledger](github-activity/index.html) for public profile metrics, recent public events and authored public pull-request totals. The first tenant is TRTT Voyage, with a 15-minute tenant/resource cache. This is a public-data MVP, not yet a production multi-user SaaS: server-side OAuth, database-backed tenant isolation, private contribution access, billing and production hosting remain TODO.
+
+Architecture and staged expansion: [GitHub Activity SaaS architecture](docs/GITHUB-ACTIVITY-SAAS-ARCHITECTURE.md).
+
 ## Featured application: Smart Invoice & Quote Studio
 
 The [Invoice & Quote Studio](invoice.html) supports invoice, quotation, and receipt document modes, with EUR, USD, BDT, and GBP formatting, line-item calculations, tax/VAT and discount fields, and print-oriented A4 output.
