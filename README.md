@@ -181,3 +181,9 @@ OS-AI routes scoped product tasks here for implementation and QA. Each tool must
 - Never commit credentials, private keys, recovery codes or private Vault content here.
 - Keep third-party licenses, notices and provenance with the imported material.
 - Do not claim a feature, product, publishing action, backup or deployment is complete without direct verification.
+
+---
+
+## Copyright — 2027
+
+© 2027 TRTT VOYAGE. All rights reserved for original TRTT Voyage materials in this repository. Third-party materials remain subject to their respective copyrights, licences, and attribution requirements.
