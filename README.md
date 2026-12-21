@@ -33,6 +33,23 @@
 
 # TRTT Voyage Free Tools
 
+## 👑 DIAMOND KING ASSISTANT — AI COLLABORATOR
+
+<div align="center">
+
+**DIAMOND KING ASSISTANT**
+
+AI collaborator for TRTT VOYAGE, working under **ABU TAHER — Human Owner**.
+
+Supports repository research, planning, documentation, implementation assistance, and evidence review within Owner-authorized scope. The human Owner retains final authority; the assistant does not claim human identity, self-approve, merge, or bypass repository rules, required reviews, or security controls.
+
+**HUMAN LEADS. AI ASSISTS. GITHUB PROVES.**
+
+[Collaboration charter and working boundaries](https://github.com/TRTT-VOYAGE/TRTT-LOOP-BOSS-CORE/pull/637)
+
+</div>
+
+
 ![HTML5](https://img.shields.io/badge/HTML5-implemented-E34F26?logo=html5&logoColor=white) ![Python](https://img.shields.io/badge/Python-implemented-3776AB?logo=python&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-roadmap-F7DF1E?logo=javascript&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-roadmap-3178C6?logo=typescript&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-roadmap-1572B6?logo=css3&logoColor=white)
 
 **A browser-based collection of independent tools for travel, business, development, design, and everyday productivity.**
