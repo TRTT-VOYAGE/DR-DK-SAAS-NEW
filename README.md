@@ -42,6 +42,7 @@ TRTT Voyage Free Tools brings together 30 standalone HTML tool pages and a light
 ## Start here
 
 - Open [the tool launcher](index.html) to view the current featured application.
+- Try [Diamond King Pocket](pocket/index.html), an early mobile-first shell with a local text scratchpad; AI chat is not connected yet.
 - Browse the complete [tool catalogue](TOOLS-CATALOG.md) for all 30 standalone pages.
 - Explore the [source repository](https://github.com/TRTT-VOYAGE/DR-DK-SAAS-NEW).
 - Visit [TRTT Voyage](https://www.trttvoyage.com).
