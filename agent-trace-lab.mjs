@@ -1,5 +1,5 @@
 const SECRET_KEY = /(api[_-]?key|authorization|access[_-]?token|refresh[_-]?token|password|passwd|secret|credential|private[_-]?key)/i;
-const SECRET_TEXT = /(Bearer\s+)[A-Za-z0-9._~+\/-]+=*|\b(?:sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,})\b/g;
+const SECRET_TEXT = /(Bearer\s+)[A-Za-z0-9._~+\/-]+=*|\b(?:github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,})\b/g;
 
 function asNumber(value) {
   if (value === null || value === undefined || value === "") return null;
