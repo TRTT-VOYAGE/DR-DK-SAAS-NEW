@@ -58,5 +58,5 @@ test("redacts fine-grained GitHub personal access token strings", () => {
   const token = "github_pat_EXAMPLE_0123456789abcdefghijklmnopqrstuvwxyz";
   const clean = redactValue({ note: "trace captured " + token });
   assert.doesNotMatch(clean.note, /github_pat_[A-Za-z0-9_]{20,}/);
-  assert.match(clean.note, /\\[REDACTED\\]/);
+  assert.ok(clean.note.includes("[REDACTED]"));
 });
