@@ -52,3 +52,11 @@ test("exports redacted originals without changing normalized input", () => {
   assert.equal(exportRecords(events, true)[0].api_key, "[REDACTED]");
   assert.equal(events[0].raw.api_key, "do-not-export");
 });
+
+
+test("redacts fine-grained GitHub personal access token strings", () => {
+  const token = "github_pat_EXAMPLE_0123456789abcdefghijklmnopqrstuvwxyz";
+  const clean = redactValue({ note: "trace captured " + token });
+  assert.doesNotMatch(clean.note, /github_pat_[A-Za-z0-9_]{20,}/);
+  assert.ok(clean.note.includes("[REDACTED]"));
+});
